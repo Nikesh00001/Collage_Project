@@ -10,10 +10,11 @@ import {
   Sparkles,
   LogIn,
   UserPlus,
+  X,
 } from "lucide-react";
 import { Show, UserButton } from "@clerk/react";
 
-function Sidebar() {
+function Sidebar({ sidebarOpen, setSidebarOpen }) {
   const navigate = useNavigate();
 
   const previousQuestions = [
@@ -23,133 +24,196 @@ function Sidebar() {
     "CSE department",
   ];
 
+  const closeSidebarOnMobile = () => {
+    if (window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
+  };
+
+  const goHome = () => {
+    navigate("/");
+    closeSidebarOnMobile();
+  };
+
   return (
-    <aside className="w-72 min-h-screen bg-[#11161d] border-r border-[#30363d] flex flex-col">
-      <div className="px-5 py-5 border-b border-[#30363d]">
-        <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-3"
-        >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-            <Sparkles size={21} />
-          </div>
-
-          <div className="text-left">
-            <h1 className="font-semibold text-lg">ADTU Assist</h1>
-            <p className="text-xs text-gray-500">
-              University Counselling
-            </p>
-          </div>
-        </button>
-      </div>
-
-      <div className="p-4">
-        <button
-          onClick={() => navigate("/")}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#21262d] border border-[#30363d] hover:bg-[#30363d] transition"
-        >
-          <Plus size={18} />
-          <span>New Question</span>
-        </button>
-      </div>
-
-      <div className="px-4">
-        <p className="text-xs uppercase tracking-wider text-gray-500 px-2 mb-2">
-          Explore ADTU
-        </p>
-
-        <SidebarItem
-          icon={<GraduationCap size={17} />}
-          text="Courses & Programs"
+    <>
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 top-16 z-30 bg-black/60 backdrop-blur-[2px] lg:hidden"
         />
+      )}
 
-        <SidebarItem
-          icon={<FileText size={17} />}
-          text="Admissions"
-        />
-
-        <SidebarItem
-          icon={<Wallet size={17} />}
-          text="Fees & Scholarships"
-        />
-
-        <SidebarItem
-          icon={<Building2 size={17} />}
-          text="Departments"
-        />
-
-        <SidebarItem
-          icon={<MapPin size={17} />}
-          text="Campus Information"
-        />
-      </div>
-
-      <div className="mt-7 px-4 flex-1 overflow-y-auto">
-        <p className="text-xs uppercase tracking-wider text-gray-500 px-2 mb-2">
-          Recent Questions
-        </p>
-
-        <div className="space-y-1">
-          {previousQuestions.map((question, index) => (
+      <aside
+        className={`
+          fixed top-16 bottom-0 left-0 z-40
+          w-[280px]
+          bg-[#11161d]
+          border-r border-[#30363d]
+          flex flex-col
+          transition-transform duration-300 ease-in-out
+          lg:static lg:z-auto lg:h-[calc(100vh-4rem)]
+          ${
+            sidebarOpen
+              ? "translate-x-0"
+              : "-translate-x-full lg:-ml-[280px]"
+          }
+        `}
+      >
+        <div className="flex h-full min-h-0 w-full flex-col">
+          <div className="flex items-center justify-between border-b border-[#30363d] px-5 py-5">
             <button
-              key={index}
-              className="w-full flex items-center gap-2 text-left px-3 py-2.5 rounded-lg text-sm text-gray-400 hover:text-white hover:bg-[#21262d] transition truncate"
+              onClick={goHome}
+              className="flex min-w-0 items-center gap-3"
             >
-              <MessageCircle size={15} className="shrink-0" />
-              <span className="truncate">{question}</span>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-purple-600">
+                <Sparkles size={21} />
+              </div>
+
+              <div className="min-w-0 text-left">
+                <h1 className="truncate text-lg font-semibold text-white">
+                  ADTU Assist
+                </h1>
+
+                <p className="truncate text-xs text-gray-500">
+                  University Counselling
+                </p>
+              </div>
             </button>
-          ))}
-        </div>
-      </div>
 
-      <div className="border-t border-[#30363d] p-4">
-        <Show when="signed-in">
-          <div className="flex items-center gap-3">
-            <UserButton />
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="ml-2 rounded-lg p-2 text-gray-500 transition hover:bg-[#21262d] hover:text-white lg:hidden"
+              aria-label="Close sidebar"
+            >
+              <X size={19} />
+            </button>
+          </div>
 
-            <div className="min-w-0">
-              <p className="text-sm font-medium truncate">
-                My Account
-              </p>
+          <div className="p-4">
+            <button
+              onClick={goHome}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#30363d] bg-[#21262d] px-4 py-3 text-gray-200 transition hover:border-[#414a55] hover:bg-[#30363d]"
+            >
+              <Plus size={18} />
+              <span>New Question</span>
+            </button>
+          </div>
 
-              <p className="text-xs text-gray-500">
-                ADTU Student
-              </p>
+          <div className="px-4">
+            <p className="mb-2 px-2 text-xs uppercase tracking-wider text-gray-500">
+              Explore ADTU
+            </p>
+
+            <SidebarItem
+              icon={<GraduationCap size={17} />}
+              text="Courses & Programs"
+              onClick={closeSidebarOnMobile}
+            />
+
+            <SidebarItem
+              icon={<FileText size={17} />}
+              text="Admissions"
+              onClick={closeSidebarOnMobile}
+            />
+
+            <SidebarItem
+              icon={<Wallet size={17} />}
+              text="Fees & Scholarships"
+              onClick={closeSidebarOnMobile}
+            />
+
+            <SidebarItem
+              icon={<Building2 size={17} />}
+              text="Departments"
+              onClick={closeSidebarOnMobile}
+            />
+
+            <SidebarItem
+              icon={<MapPin size={17} />}
+              text="Campus Information"
+              onClick={closeSidebarOnMobile}
+            />
+          </div>
+
+          <div className="mt-6 min-h-0 flex-1 overflow-y-auto px-4">
+            <p className="mb-2 px-2 text-xs uppercase tracking-wider text-gray-500">
+              Recent Questions
+            </p>
+
+            <div className="space-y-1">
+              {previousQuestions.map((question, index) => (
+                <button
+                  key={index}
+                  onClick={closeSidebarOnMobile}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-gray-400 transition hover:bg-[#21262d] hover:text-white"
+                >
+                  <MessageCircle
+                    size={15}
+                    className="shrink-0"
+                  />
+
+                  <span className="truncate">
+                    {question}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
-        </Show>
 
-        <Show when="signed-out">
-          <div className="space-y-2">
-            <p className="text-sm text-gray-400 px-1 mb-3">
-              Sign in to save your questions
-            </p>
+          <div className="border-t border-[#30363d] p-4">
+            <Show when="signed-in">
+              <div className="flex items-center gap-3">
+                <UserButton />
 
-            <button
-              onClick={() => navigate("/sign-in")}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 transition font-medium"
-            >
-              <LogIn size={17} />
-              Sign In
-            </button>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-white">
+                    My Account
+                  </p>
 
-            <button
-              onClick={() => navigate("/sign-up")}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-[#30363d] hover:bg-[#21262d] transition"
-            >
-              <UserPlus size={17} />
-              Create Account
-            </button>
+                  <p className="text-xs text-gray-500">
+                    ADTU Student
+                  </p>
+                </div>
+              </div>
+            </Show>
+
+            <Show when="signed-out">
+              <div className="space-y-2">
+                <p className="mb-3 px-1 text-sm text-gray-400">
+                  Sign in to save your questions
+                </p>
+
+                <button
+                  onClick={() => navigate("/sign-in")}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2.5 font-medium text-white transition hover:bg-blue-500"
+                >
+                  <LogIn size={17} />
+                  Sign In
+                </button>
+
+                <button
+                  onClick={() => navigate("/sign-up")}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#30363d] py-2.5 text-gray-200 transition hover:bg-[#21262d]"
+                >
+                  <UserPlus size={17} />
+                  Create Account
+                </button>
+              </div>
+            </Show>
           </div>
-        </Show>
-      </div>
-    </aside>
+        </div>
+      </aside>
+    </>
   );
 }
 
-function SidebarItem({ icon, text }) {
+function SidebarItem({ icon, text, onClick }) {
   return (
-    <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-400 hover:text-white hover:bg-[#21262d] transition">
+    <button
+      onClick={onClick}
+      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-400 transition hover:bg-[#21262d] hover:text-white"
+    >
       {icon}
       <span>{text}</span>
     </button>

@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "@clerk/express": "^2.1.61",
-    "react-router-dom": "^7.18.2"
-  }
-}
